@@ -266,10 +266,11 @@
             <span class="text-xs font-bold uppercase text-indigo-800 block">Recurso Interactivo Asociado</span>
             <span id="m-herramienta-desc" class="text-xs text-slate-700">Ejecuta esta estación directamente en el Agente Pedagógico Inteligente.</span>
           </div>
-          <a id="m-herramienta-link" href="#" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow transition shrink-0">
-            <span id="m-herramienta-texto">🤖 Abrir Agente IA</span>
-            <span>↗</span>
+         <button type="button" id="m-herramienta-btn" onclick="abrirVisor(actividadActual.enlaceApp, actividadActual.textoApp)"
+             class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow transition shrink-0 cursor-pointer">
+            <span id="m-herramienta-texto">🤖 Abrir Recurso IA</span>
+            <span>→</span>
+          </button>
           </a>
         </div>
 
@@ -300,7 +301,37 @@
       </div>
     </div>
   </div>
+<!-- VISOR INTEGRADO DE RECURSOS (SIN ABRIR NUEVA PESTAÑA) -->
+  <div id="modal-visor" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full h-[92vh] flex flex-col overflow-hidden border border-slate-300">
+      <!-- Barra superior del Visor -->
+      <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <h3 id="visor-titulo" class="text-sm font-bold truncate">Recurso Didáctico</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-visor-print" onclick="imprimirVisor()" class="hidden bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            🖨️ Imprimir / PDF
+          </button>
+          <a id="visor-externo" href="#" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Abrir directo ↗
+          </a>
+          <button type="button" onclick="cerrarVisor()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            ✕ Volver
+          </button>
+        </div>
+      </div>
 
+      <!-- Aviso de seguridad para enlaces externos -->
+      <div id="visor-aviso-externo" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
+        Si la plataforma externa bloquea la vista incrustada por políticas de seguridad, pulsa <strong>"Abrir directo ↗"</strong> en la barra superior.
+      </div>
+
+      <!-- Marco donde carga el recurso -->
+      <iframe id="visor-frame" src="" class="w-full flex-1 border-0 bg-white"></iframe>
+    </div>
+  </div>
   <!-- Pie de página -->
   <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-xs mt-12">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
@@ -633,14 +664,12 @@
 
       // Mostrar u ocultar botón de herramienta externa / Agente API
       const boxHerramienta = document.getElementById('m-herramienta-box');
-      const linkHerramienta = document.getElementById('m-herramienta-link');
       const textoHerramienta = document.getElementById('m-herramienta-texto');
       const descHerramienta = document.getElementById('m-herramienta-desc');
 
       if (actividadActual.enlaceApp) {
-        linkHerramienta.href = actividadActual.enlaceApp;
         textoHerramienta.textContent = actividadActual.textoApp || '🤖 Abrir Herramienta IA';
-        descHerramienta.textContent = actividadActual.descApp || 'Abre el asistente interactivo en una nueva pestaña.';
+        descHerramienta.textContent = actividadActual.descApp || 'Abre el asistente interactivo dentro del portafolio.';
         boxHerramienta.classList.remove('hidden');
       } else {
         boxHerramienta.classList.add('hidden');
@@ -700,6 +729,58 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       renderizar();
+    });
+    function abrirVisor(url, titulo) {
+      if (!url) return;
+      const visor = document.getElementById('modal-visor');
+      const frame = document.getElementById('visor-frame');
+      const linkExt = document.getElementById('visor-externo');
+      const avisoExt = document.getElementById('visor-aviso-externo');
+      const btnPrint = document.getElementById('btn-visor-print');
+
+      document.getElementById('visor-titulo').textContent = titulo || 'Recurso Didáctico';
+      linkExt.href = url;
+
+      const esLocal = url.startsWith('./') || url.startsWith('docs/');
+      avisoExt.classList.toggle('hidden', esLocal);
+      btnPrint.classList.toggle('hidden', !esLocal);
+
+      frame.onload = function () {
+        try {
+          const doc = frame.contentDocument || frame.contentWindow.document;
+          if (doc) {
+            const barraInterna = doc.querySelector('.no-print');
+            if (barraInterna) barraInterna.style.display = 'none';
+          }
+        } catch (e) {}
+      };
+
+      frame.src = url;
+      visor.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarVisor() {
+      const visor = document.getElementById('modal-visor');
+      const frame = document.getElementById('visor-frame');
+      visor.classList.add('hidden');
+      frame.src = '';
+      if (document.getElementById('modal-actividad').classList.contains('hidden')) {
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    function imprimirVisor() {
+      const frame = document.getElementById('visor-frame');
+      try {
+        frame.contentWindow.print();
+      } catch (e) {
+        window.open(frame.src, '_blank');
+      }
+    }
+
+    document.getElementById('modal-visor').addEventListener('click', function(e) {
+      if (e.target === this) cerrarVisor();
     });
   </script>
 </body>
