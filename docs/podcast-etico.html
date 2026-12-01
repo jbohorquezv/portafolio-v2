@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cápsula Sonora Ética | ESEIT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulsoCaratula {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+    .reproduciendo {
+      animation: pulsoCaratula 3s ease-in-out infinite;
+      box-shadow: 0 20px 45px -10px rgba(56, 189, 248, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 text-white min-h-screen flex flex-col justify-between font-sans antialiased">
+
+  <!-- Barra superior (se oculta automáticamente dentro del visor del portafolio) -->
+  <div class="no-print bg-slate-900/80 border-b border-slate-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <a href="../index.html" class="text-xs font-bold text-sky-400 hover:text-sky-300 transition">
+        ← Volver al Portafolio Principal
+      </a>
+      <span class="text-xs text-slate-400">Material 4 · Cápsula Sonora (NotebookLM)</span>
+    </div>
+  </div>
+
+  <!-- Reproductor Central estilo Podcast / Canción -->
+  <main class="max-w-xl w-full mx-auto px-4 py-10 flex-1 flex flex-col items-center justify-center text-center">
+    
+    <!-- Contenedor de Carátula Cuadrada -->
+    <div id="marco-caratula" class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl overflow-hidden shadow-2xl border border-slate-700/80 mb-6 transition-all duration-500 bg-gradient-to-tr from-sky-900 via-indigo-900 to-slate-800 flex items-center justify-center">
+      <img id="img-caratula"
+           src="./caratula-podcast.png"
+           alt="Carátula Cápsula Sonora Ética ESEIT"
+           onerror="cargarRespaldoCaratula(this)"
+           class="w-full h-full object-cover" />
+      
+      <!-- Carátula gráfica de respaldo si aún no subes la imagen -->
+      <div id="caratula-fallback" class="hidden p-6 flex flex-col items-center justify-center text-center">
+        <span class="text-5xl mb-3">🎧</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Podcast Académico</span>
+        <p class="text-base font-extrabold text-white mt-1 leading-snug">De la Caja Negra a la Tutoría Socrática</p>
+        <span class="text-[11px] text-slate-300 mt-2">ESEIT · Ciencias Básicas</span>
+      </div>
+
+      <!-- Etiqueta flotante de estado -->
+      <span id="badge-estado" class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur text-sky-300 text-[11px] font-bold px-2.5 py-1 rounded-full border border-sky-400/30">
+        ● Episodio listo
+      </span>
+    </div>
+
+    <!-- Información del Episodio -->
+    <span class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-1">
+      Actividad 10 · Manifiesto y Protocolo Ético
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight mb-2">
+      De la Caja Negra a la Tutoría Socrática
+    </h1>
+    <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-6">
+      Debate sobre transcripción algorítmica, filosofía de la técnica (Heidegger), andamiaje (Vygotsky) y directrices éticas (UNESCO).
+    </p>
+
+    <!-- Barra de Reproducción de Audio -->
+    <div class="w-full bg-slate-900/90 border border-slate-700/80 p-4 rounded-2xl shadow-xl mb-6">
+      <audio id="reproductor-audio" controls preload="metadata" class="w-full h-11 rounded-lg">
+        <source src="./capsula-etica.mp3" type="audio/mpeg" />
+        <source src="./capsula-etica.wav" type="audio/wav" />
+        Tu navegador no soporta la reproducción de audio HTML5.
+      </audio>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-slate-400 px-1">
+        <span>Docente: Johan Manuel Bohórquez Vargas</span>
+        <span>ESEIT · Maestría en Educación en Tecnología</span>
+      </div>
+    </div>
+
+    <!-- Enlace opcional al cuaderno original en NotebookLM -->
+    <a href="PEGA_AQUI_TU_ENLACE_DE_NOTEBOOKLM" target="_blank" rel="noopener noreferrer"
+       class="text-xs text-sky-300 hover:text-sky-200 underline underline-offset-4 transition">
+      Abrir cuaderno fuente original en NotebookLM ↗
+    </a>
+  </main>
+
+  <!-- Nota de Transparencia APA 7 -->
+  <footer class="max-w-3xl mx-auto px-4 pb-6 text-center text-[11px] text-slate-400">
+    <strong>Transparencia Metodológica (APA 7):</strong> Cápsula sonora generada mediante <em>NotebookLM</em> (Google, 2026) a partir de los referentes teóricos y el protocolo ético diseñados por Johan Manuel Bohórquez Vargas para la ESEIT.
+  </footer>
+
+  <script>
+    const audio = document.getElementById('reproductor-audio');
+    const marco = document.getElementById('marco-caratula');
+    const badge = document.getElementById('badge-estado');
+
+    audio.addEventListener('play', () => {
+      marco.classList.add('reproduciendo', 'border-sky-400');
+      badge.textContent = '▶ Reproduciendo...';
+      badge.classList.replace('text-sky-300', 'text-emerald-300');
+    });
+
+    audio.addEventListener('pause', () => {
+      marco.classList.remove('reproduciendo', 'border-sky-400');
+      badge.textContent = '❚❚ En pausa';
+      badge.classList.replace('text-emerald-300', 'text-sky-300');
+    });
+
+    audio.addEventListener('ended', () => {
+      marco.classList.remove('reproduciendo', 'border-sky-400');
+      badge.textContent = '✓ Finalizado';
+    });
+
+    function cargarRespaldoCaratula(img) {
+      if (img.src.endsWith('caratula-podcast.png')) {
+        img.src = './caratula-podcast.jpg';
+      } else {
+        img.classList.add('hidden');
+        document.getElementById('caratula-fallback').classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
