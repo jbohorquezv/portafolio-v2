@@ -57,13 +57,20 @@
         Laboratorio de mitigación de la transcripción algorítmica para estudiantes de Mercadeo, Publicidad y Contabilidad de la <strong>Escuela Superior de Empresa, Ingeniería y Tecnología (ESEIT)</strong>.
       </p>
 
-      <!-- Acceso directo al Agente Pedagógico Inteligente -->
-      <div class="mb-8">
+<!-- Accesos directos: Agente Pedagógico Inteligente y Presentación Genially -->
+      <div class="flex flex-wrap items-center gap-3 mb-8">
         <a href="https://auditor-critico.ai.studio/" target="_blank" rel="noopener noreferrer"
            class="inline-flex items-center gap-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-lg border border-indigo-400/40 transition">
           <span>🤖 Lanzar Agente Pedagógico Inteligente: Auditor Crítico ESEIT</span>
           <span>↗</span>
         </a>
+
+        <button type="button"
+           onclick="abrirVisor('PEGA_AQUI_TU_ENLACE_DE_GENIALLY', 'Presentación Interactiva · IA Crítica ESEIT (Genially)')"
+           class="inline-flex items-center gap-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-lg border border-sky-400/40 transition cursor-pointer">
+          <span>🖥️ Ver Presentación Interactiva (Genially)</span>
+          <span>→</span>
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-4 text-sm text-slate-300 border-t border-slate-700 pt-5">
@@ -742,7 +749,8 @@
       linkExt.href = url;
 
       const esLocal = url.startsWith('./') || url.startsWith('docs/');
-      avisoExt.classList.toggle('hidden', esLocal);
+      const soportaEmbed = esLocal || url.includes('genially.com') || url.includes('genial.ly');
+      avisoExt.classList.toggle('hidden', soportaEmbed);
       btnPrint.classList.toggle('hidden', !esLocal);
 
       frame.onload = function () {
